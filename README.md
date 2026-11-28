@@ -26,6 +26,8 @@ See [quick start](docs/QUICKSTART.txt) for routing and controls.
 
 ## Build
 
+### Windows
+
 Use PowerShell 7, CMake 3.22+, Git, Visual Studio 2022 with Desktop development
 with C++, and Inno Setup 6. JUCE 8.0.6 is fetched automatically if unavailable.
 The icon is already committed; regenerating it requires Python and Pillow.
@@ -50,6 +52,40 @@ and publishes the Windows installer, VST3 ZIP, matching source ZIP, quick start,
 and checksums to the rolling release. `Tools/release-latest.sh` handles release
 replacement after the Windows build succeeds; it also removes old assets when
 the version changes. Downloads are retained as workflow artifacts as well.
+
+### macOS
+
+Install the Xcode command-line tools and CMake 3.22 or later:
+
+```sh
+xcode-select --install
+brew install cmake
+```
+
+The VST3 bundle and standalone app build with Apple Clang and JUCE 8.0.6. Clone
+JUCE into the ignored `.tools` directory, or set `GLITCHLINE_JUCE_DIR` to an
+existing checkout:
+
+```sh
+git clone --depth 1 --branch 8.0.6 https://github.com/juce-framework/JUCE.git .tools/JUCE-8.0.6
+```
+
+```sh
+bash build-macos.sh              # VST3 and standalone, universal binary
+bash build-macos.sh tests        # headless DSP checks; JUCE is optional
+bash build-macos.sh smoke        # processor/editor smoke checks and screenshots
+bash build-macos.sh clean build  # remove build-macos/ first
+```
+
+The script configures into `build-macos/` so the Windows `build/` tree stays
+usable, and writes `build-macos/Glitchline_artefacts/Release/VST3/glitchline.vst3`
+and `build-macos/Glitchline_artefacts/Release/Standalone/glitchline.app`.
+`GLITCHLINE_MACOS_ARCHITECTURES` defaults to `arm64;x86_64` for a universal
+binary (set it to the local architecture for a faster build) and
+`MACOSX_DEPLOYMENT_TARGET` defaults to `11.0`. Set `JOBS` to change the job
+count. The bundles are unsigned and notarization is not configured; copy the
+VST3 bundle to `~/Library/Audio/Plug-Ins/VST3/` to load it in a host. Installer
+packaging remains Windows-only.
 
 ## Implementation
 

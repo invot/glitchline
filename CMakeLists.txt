@@ -39,6 +39,8 @@ juce_add_plugin(Glitchline
     DESCRIPTION "Distort the ordinary"
     IS_SYNTH FALSE NEEDS_MIDI_INPUT FALSE NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "glitchline needs audio input to process your signal."
     COPY_PLUGIN_AFTER_BUILD FALSE
     FORMATS VST3 Standalone
     VST3_CATEGORIES "Fx" "Distortion")
@@ -49,10 +51,11 @@ target_compile_definitions(Glitchline PUBLIC
     JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0 JUCE_STRICT_REFCOUNTEDPOINTER=1)
 target_link_libraries(Glitchline PRIVATE juce::juce_audio_utils
     juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
-set(GL_WIN_LIBS wininet winmm ws2_32 ole32 oleaut32 uuid version shlwapi user32 gdi32
-    shell32 comdlg32 imm32 rstrtmgr dwmapi d2d1 d3d11 dxgi dcomp windowscodecs setupapi
-    crypt32 secur32 winhttp uxtheme oleacc propsys hid shcore dbghelp comctl32 avrt ksuser)
+set(GL_WIN_LIBS)
 if(WIN32)
+    set(GL_WIN_LIBS wininet winmm ws2_32 ole32 oleaut32 uuid version shlwapi user32 gdi32
+        shell32 comdlg32 imm32 rstrtmgr dwmapi d2d1 d3d11 dxgi dcomp windowscodecs setupapi
+        crypt32 secur32 winhttp uxtheme oleacc propsys hid shcore dbghelp comctl32 avrt ksuser)
     target_link_libraries(Glitchline PRIVATE ${GL_WIN_LIBS})
     target_sources(Glitchline_Standalone PRIVATE Source/platform/win_manifest.rc)
     target_sources(Glitchline_VST3 PRIVATE Source/platform/dll_manifest.rc)
