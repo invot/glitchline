@@ -24,7 +24,13 @@ if(NOT EXISTS "${GLITCHLINE_JUCE_DIR}/CMakeLists.txt")
     message(FATAL_ERROR "JUCE missing: run build.ps1 or set GLITCHLINE_JUCE_DIR")
 endif()
 add_subdirectory("${GLITCHLINE_JUCE_DIR}" "${CMAKE_BINARY_DIR}/juce" EXCLUDE_FROM_ALL)
+if(APPLE)
+    set(IOLINE_ICON_ARGS
+        ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Assets/icon-1024.png"
+        ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/Assets/icon-256.png")
+endif()
 juce_add_plugin(Glitchline
+    ${IOLINE_ICON_ARGS}
     COMPANY_NAME "Cdbx"
     BUNDLE_ID "com.codebuff.glitchline"
     PLUGIN_MANUFACTURER_CODE Cdbx

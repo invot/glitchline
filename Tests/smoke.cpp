@@ -41,9 +41,14 @@ int main(int argc,char** argv){
     juce::String snapshot;
     for(int i=1;i<argc-1;++i)if(juce::String(argv[i])=="--snapshot")snapshot=juce::String::fromUTF8(argv[i+1]);
     if(snapshot.isNotEmpty()){
-        juce::File file(snapshot);file.getParentDirectory().createDirectory();file.deleteFile();
-        juce::FileOutputStream out(file);check(out.openedOk()&&juce::PNGImageFormat().writeImageToStream(editor->createComponentSnapshot(editor->getLocalBounds()),out),"editor screenshot saved");
-        editor->setSize(884,612);juce::File small=file.getSiblingFile("glitchline-small.png");small.deleteFile();juce::FileOutputStream smallOut(small);check(smallOut.openedOk()&&juce::PNGImageFormat().writeImageToStream(editor->createComponentSnapshot(editor->getLocalBounds()),smallOut),"smallest editor screenshot saved");
+        juce::File file(snapshot);file.getParentDirectory().createDirectory();
+        auto save=[&](juce::AudioProcessorEditor& e,juce::File target,const char* what){target.deleteFile();juce::FileOutputStream out(target);check(out.openedOk()&&juce::PNGImageFormat().writeImageToStream(e.createComponentSnapshot(e.getLocalBounds()),out),what);};
+        save(*editor,file,"editor screenshot saved");
+        editor->setSize(884,612);save(*editor,file.getSiblingFile("glitchline-small.png"),"smallest editor screenshot saved");
+        p.loadPreset(5);
+        std::unique_ptr<juce::AudioProcessorEditor> failure(p.createEditor());
+        check(failure!=nullptr,"alternate preset editor opens");
+        if(failure)save(*failure,file.getSiblingFile("glitchline-total-failure.png"),"alternate preset screenshot saved");
     }
     // Host bypass callback must preserve values, including peaks above 0 dBFS.
     juce::AudioBuffer<float> bypassed(2,32);for(int ch=0;ch<2;++ch)for(int i=0;i<32;++i)bypassed.setSample(ch,i,1.2f);juce::MidiBuffer midi;p.processBlockBypassed(bypassed,midi);check(bypassed.getSample(0,0)==1.2f,"host bypass passes audio unchanged");

@@ -1,8 +1,9 @@
 #include "PluginEditor.h"
+#include "ui/Logo.h"
 #include <cmath>
 namespace {
 constexpr const char* trackIds[] {"drive","bits","rate","fold","bias","damage","speed","tone","mix","output","mode","driveOn","crushOn","foldOn","corruptOn"};
-const std::array<juce::Colour,4> colours{gl::ui::amber,gl::ui::teal,gl::ui::purple,gl::ui::coral};
+const std::array<juce::Colour,4> colours{gl::ui::amber,gl::ui::teal,gl::ui::purple,gl::ui::brand};
 juce::String format(const char* id,double v) {
     const juce::String s(id);
     if(s=="drive"||s=="output") return juce::String(v,1)+" dB";
@@ -51,9 +52,9 @@ GlitchlineEditor::GlitchlineEditor(GlitchlineProcessor& p):AudioProcessorEditor(
     setup(secondary[0],"rate",colours[1]);secondary[0].setTooltip("Sample-and-hold rate. Lower values create intentional aliasing and digital grit.");
     setup(secondary[1],"bias",colours[2]);secondary[1].setTooltip("Offset the wavefold circuit for asymmetric harmonics.");
     setup(secondary[2],"speed",colours[3]);secondary[2].setTooltip("How often the digital error pattern changes. This does not change playback speed.");
-    setup(master[0],"tone",gl::ui::teal);master[0].setTooltip("Soften the processed signal with a low-pass filter. 20 kHz opens the filter completely.");
-    setup(master[1],"mix",gl::ui::teal);master[1].setTooltip("Blend the original signal with the full effect chain.");
-    setup(master[2],"output",gl::ui::teal);master[2].setTooltip("Final output trim. Active processing has a -0.2 dBFS sample-peak ceiling.");
+    setup(master[0],"tone",gl::ui::brand);master[0].setTooltip("Soften the processed signal with a low-pass filter. 20 kHz opens the filter completely.");
+    setup(master[1],"mix",gl::ui::brand);master[1].setTooltip("Blend the original signal with the full effect chain.");
+    setup(master[2],"output",gl::ui::brand);master[2].setTooltip("Final output trim. Active processing has a -0.2 dBFS sample-peak ceiling.");
     presetValues=GlitchlineProcessor::factoryValues(presetIndex);
     timerCallback();startTimerHz(30);
 }
@@ -70,21 +71,21 @@ void GlitchlineEditor::label(juce::Graphics& g,juce::String text,juce::Rectangle
 void GlitchlineEditor::paint(juce::Graphics& g){
     using namespace gl::ui;
     g.fillAll(bg);g.addTransform(juce::AffineTransform::scale(float(getWidth())/1040.0f));
-    logo(g,{20,20,40,40});label(g,"glitchline",{74,18,200,30},25,ink,true);label(g,"distort the ordinary",{75,49,240,16},11,muted);
+    ioline::branding::drawLogoMark(g,{20,20,40,40});label(g,"glitchline",{74,18,200,30},25,ink,true);label(g,"distort the ordinary",{75,49,240,16},11,muted);
     g.setColour(line);g.drawHorizontalLine(80,20,1020);
-    label(g,"TEXTURE / DISTORTION",{20,94,260,20},11,teal,true);
+    label(g,"TEXTURE / DISTORTION",{20,94,260,20},11,brand,true);
     label(g,"Four circuits. A little damage. A different sound.",{377,94,643,20},13,muted);
     const juce::Rectangle<float> scopeBounds(20,130,1000,130);
     g.setColour(juce::Colour(0xff15171a));g.fillRoundedRectangle(scopeBounds,12);g.setColour(line);g.drawRoundedRectangle(scopeBounds,12,1);
     label(g,"OUTPUT TRACE",{38,141,200,18},10,muted,true);
-    label(g,processor.value("bypass")>.5f?"BYPASSED":"LIVE  /  ZERO LATENCY",{805,141,198,18},10,teal,true);
+    label(g,processor.value("bypass")>.5f?"BYPASSED":"LIVE  /  ZERO LATENCY",{805,141,198,18},10,brand,true);
     g.saveState();g.reduceClipRegion(38,171,964,70);
     g.setColour(line.withAlpha(.5f));g.drawHorizontalLine(206,38,1002);
     for(int i=0;i<17;++i)g.drawVerticalLine(38+i*60,174,242);
     juce::Path trace;float peak=0;
     const size_t start=size_t(processor.scopeWrite.load(std::memory_order_acquire));
     for(size_t i=0;i<processor.scope.size();++i){float v=processor.scope[(start+i)%processor.scope.size()].load(std::memory_order_relaxed);peak=std::max(peak,std::abs(v));float x=38+float(i)*964.0f/159;float y=206-std::clamp(v,-1.0f,1.0f)*33;if(i==0)trace.startNewSubPath(x,y);else trace.lineTo(x,y);}
-    g.setColour(teal.withAlpha(.12f));g.strokePath(trace,juce::PathStrokeType(7));g.setColour(teal);g.strokePath(trace,juce::PathStrokeType(1.6f));
+    g.setColour(brand.withAlpha(.12f));g.strokePath(trace,juce::PathStrokeType(7));g.setColour(brand);g.strokePath(trace,juce::PathStrokeType(1.6f));
     g.restoreState();if(peak<.0001f)label(g,"Send audio to hear the damage",{370,183,320,25},13,muted);
     const char* titles[]{"DRIVE","CRUSH","FOLD","CORRUPT"};
     const char* descriptions[]{"Warmth to hard edges","Less resolution. More character.","Push harmonics past the edge","Controlled digital decay"};
@@ -99,7 +100,7 @@ void GlitchlineEditor::paint(juce::Graphics& g){
     }
     g.setColour(panel);g.fillRoundedRectangle(20,590,1000,88,12);g.setColour(line);g.drawRoundedRectangle(20,590,1000,88,12,1);
     label(g,"TONE",{36,603,210,18},10,muted,true);label(g,"DRY / WET",{280,603,210,18},10,muted,true);label(g,"OUTPUT",{524,603,210,18},10,muted,true);
-    auto meter=[&](float v,int y,juce::String name){label(g,name,{787,y-6,35,18},9,muted,true);g.setColour(line);g.fillRoundedRectangle(823,float(y),175,5,2.5f);const float db=juce::Decibels::gainToDecibels(v,-60.0f);g.setColour(v>=.9773f?coral:teal);g.fillRoundedRectangle(823,float(y),175*juce::jlimit(0.0f,1.0f,(db+60)/60),5,2.5f);};
+    auto meter=[&](float v,int y,juce::String name){label(g,name,{787,y-6,35,18},9,muted,true);g.setColour(line);g.fillRoundedRectangle(823,float(y),175,5,2.5f);const float db=juce::Decibels::gainToDecibels(v,-60.0f);g.setColour(v>=.9773f?amber:brand);g.fillRoundedRectangle(823,float(y),175*juce::jlimit(0.0f,1.0f,(db+60)/60),5,2.5f);};
     meter(processor.inputPeak.load(),614,"IN");meter(processor.outputPeak.load(),644,"OUT");
     label(g,"Drag to shape  /  double-click to reset  /  click a value to type",{20,690,710,18},10,muted);
     label(g,"glitchline  /  1.0.0",{916,690,108,18},10,muted);

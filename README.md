@@ -8,6 +8,10 @@ state recall, and a resizable interface. Zero reported processing latency.
 
 ![Interface](docs/screenshots/glitchline.png)
 
+| Total failure preset | Smallest window |
+| --- | --- |
+| ![Total failure preset](docs/screenshots/glitchline-total-failure.png) | ![Smallest window](docs/screenshots/glitchline-small.png) |
+
 ## Downloads
 
 [Download the latest Windows installer or VST3 ZIP](https://github.com/invot/glitchline/releases/latest).
