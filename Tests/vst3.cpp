@@ -1,5 +1,10 @@
 // Loads the packaged binary through the VST3 ABI, independent of the plugin's
 // processor class. This checks the DLL, factory, bus setup, and actual audio.
+// MSVC's Windows headers otherwise define max(a,b), which expands even in
+// std::max calls. MinGW's standard-library headers already suppress it.
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <pluginterfaces/base/ipluginbase.h>
 #include <pluginterfaces/vst/ivstcomponent.h>
