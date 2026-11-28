@@ -1,0 +1,40 @@
+GLITCHLINE 1.0.0 - Windows 10/11 x64
+
+INSTALL
+Run glitchline-1.0.0-windows-x64-setup.exe. It installs the effect in
+C:\Program Files\Common Files\VST3\glitchline.vst3
+and optionally installs the standalone app and a desktop shortcut.
+Close your DAW before installing. Reopen it and rescan VST3 plugins.
+
+MANUAL VST3 INSTALL
+Extract the VST3 zip and copy the entire glitchline.vst3 folder into
+C:\Program Files\Common Files\VST3. Keep Contents and its subfolders intact.
+
+MAKE SOME DAMAGE
+Insert glitchline on an audio track. Start with Soft circuit or Pocket sampler.
+Drive: soft saturation, hard clipping, or asymmetric fuzz.
+Crush: reduce bit depth and sample rate for crunchy, aliased digital texture.
+Fold: bend peaks back on themselves for metallic harmonics.
+Corrupt: change sample bits with a stereo-linked random error pattern.
+Use each ON/OFF button to compare circuits. Tone softens the wet signal;
+Dry / Wet blends it with the original. Output trims the final level.
+BYPASS passes the original input. Project saves retain all parameters.
+Preset changes retain bypass; an asterisk marks an edited starting preset.
+
+Drag knobs/sliders, click the numeric field to type, or double-click to reset.
+Host automation is supported for every sound control. The window is resizable.
+
+STANDALONE
+Choose your audio input and output in Options > Audio/MIDI Settings.
+JUCE starts with input muted to avoid microphone/speaker feedback: enable
+input when your routing is ready. Use headphones for microphone processing.
+The app processes a live input; it is not an audio file player.
+
+Processing adds no reported latency. The audio device adds its own latency.
+When active, a -0.2 dBFS sample-peak ceiling follows the output trim. This is
+not a true-peak limiter. Bypass passes audio unchanged, including its peaks.
+Sample-rate reduction intentionally aliases. Extreme settings are abrasive.
+
+This is an original effect inspired by the supplied reference's lo-fi and
+distortion concepts. No reference binaries, presets, graphics, or code are
+included. This Windows build is unsigned.

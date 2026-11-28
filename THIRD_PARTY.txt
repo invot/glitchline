@@ -1,0 +1,17 @@
+Glitchline 1.0.0
+
+This project's original source is distributed under AGPL-3.0. See LICENSE.
+
+JUCE 8.0.6
+Copyright (c) Raw Material Software Limited.
+Used under its AGPLv3 option. The matching dependency source is included in
+the source download, including the MinGW compatibility changes used here.
+https://github.com/juce-framework/JUCE/tree/8.0.6
+https://juce.com/legal/juce-8-licence/
+
+JUCE includes third-party components including FreeType, HarfBuzz, SheenBidi,
+and the Steinberg VST3 SDK. Their copyright and license notices are retained
+in the corresponding source files in the source archive.
+VST is a trademark of Steinberg Media Technologies GmbH.
+
+The supplied Glitch 2 reference is not part of this distribution.

@@ -1,0 +1,83 @@
+name: Windows build and latest release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the newest main build may replace the rolling release.
+concurrency:
+  group: glitchline-latest
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read project version
+        id: version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path CMakeLists.txt -Pattern 'project\s*\(Glitchline\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)'
+          if (-not $match) { throw 'Project version not found' }
+          "value=$($match.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
+      - name: Find Inno Setup
+        shell: pwsh
+        run: |
+          $paths = @('C:/Program Files (x86)/Inno Setup 6/ISCC.exe', 'C:/Program Files/Inno Setup 6/ISCC.exe')
+          $iscc = $paths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+            $iscc = $paths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'ISCC.exe not found' }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+      - name: Build, test, and package
+        shell: pwsh
+        run: |
+          ./build.ps1 -Toolchain MSVC -Jobs 4 -IsccPath $env:ISCC *>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) { throw "Build failed ($LASTEXITCODE)" }
+      - name: Upload release downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: glitchline-${{ steps.version.outputs.value }}-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*-setup.exe
+            dist/*-vst3-windows-x64.zip
+            dist/*-source.zip
+            dist/SHA256SUMS.txt
+            dist/QUICKSTART.txt
+      - name: Upload verification and build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          if-no-files-found: ignore
+          path: |
+            build.log
+            docs/screenshots/*.png
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: glitchline-*-windows-x64
+          merge-multiple: true
+          path: dist
+      - name: Replace latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ./Tools/release-latest.sh
