@@ -14,7 +14,7 @@ try {
         $root=Join-Path $taskRoot $folder
         Get-ChildItem -LiteralPath $root -Recurse -File | ForEach-Object { Add-SourceFile $_.FullName $_.FullName.Substring($taskRoot.Length+1) }
     }
-    foreach($name in @('CMakeLists.txt','build.ps1','README.md','LICENSE','THIRD_PARTY.txt','.gitignore')) { Add-SourceFile (Join-Path $taskRoot $name) $name }
+    foreach($name in @('CMakeLists.txt','build.ps1','build-macos.sh','README.md','LICENSE','THIRD_PARTY.txt','.gitignore')) { Add-SourceFile (Join-Path $taskRoot $name) $name }
     $depRoot=(Resolve-Path -LiteralPath $JuceDir).Path
     Get-ChildItem -LiteralPath $depRoot -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | ForEach-Object {
         Add-SourceFile $_.FullName ('Dependencies/JUCE/'+$_.FullName.Substring($depRoot.Length+1))

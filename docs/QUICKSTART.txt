@@ -1,4 +1,4 @@
-GLITCHLINE 1.0.0 - Windows 10/11 x64
+GLITCHLINE 1.0.0 - Windows 10/11 x64 and macOS 11 or later
 
 INSTALL
 Run glitchline-1.0.0-windows-x64-setup.exe. It installs the effect in
@@ -9,6 +9,12 @@ Close your DAW before installing. Reopen it and rescan VST3 plugins.
 MANUAL VST3 INSTALL
 Extract the VST3 zip and copy the entire glitchline.vst3 folder into
 C:\Program Files\Common Files\VST3. Keep Contents and its subfolders intact.
+
+macOS
+Extract glitchline-macOS.zip. For Logic Pro and GarageBand, copy the whole
+glitchline.component bundle to ~/Library/Audio/Plug-Ins/Components and reopen
+the host. For VST3 hosts, copy glitchline.vst3 to ~/Library/Audio/Plug-Ins/VST3.
+Open glitchline.app to run the standalone app.
 
 MAKE SOME DAMAGE
 Insert glitchline on an audio track. Start with Soft circuit or Pocket sampler.

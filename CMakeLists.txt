@@ -42,7 +42,7 @@ juce_add_plugin(Glitchline
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "glitchline needs audio input to process your signal."
     COPY_PLUGIN_AFTER_BUILD FALSE
-    FORMATS VST3 Standalone
+    FORMATS VST3 AU Standalone
     VST3_CATEGORIES "Fx" "Distortion")
 target_sources(Glitchline PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/core/Engine.cpp)
 target_include_directories(Glitchline PUBLIC Source)

@@ -1,6 +1,6 @@
 # glitchline
 
-A simple distortion and digital damage effect for Windows 10/11 x64. Four circuits:
+A simple distortion and digital damage effect for Windows 10/11 x64 and macOS 11 or later. Four circuits:
 Drive (soft, hard, fuzz), Crush (bit depth and sample rate), Fold (wavefolding
 and asymmetry), and Corrupt (stereo-linked digital bit errors). Seven starting
 presets, tone, dry/wet, output trim, live output trace, meters, host automation,
@@ -14,7 +14,7 @@ state recall, and a resizable interface. Zero reported processing latency.
 
 ## Downloads
 
-[Download the latest Windows installer or VST3 ZIP](https://github.com/invot/glitchline/releases/latest).
+[Download the latest Windows or macOS release](https://github.com/invot/glitchline/releases/latest).
 Every successful push to `main` rebuilds the plugin, runs its checks, and
 replaces this single rolling `latest` release and tag. Failed builds leave
 the previous release available. You can also start a build from the Actions tab.
@@ -49,43 +49,43 @@ no JUCE: configure with `-DGLITCHLINE_DSP_ONLY=ON`.
 
 GitHub Actions builds with MSVC, runs the DSP, editor, and VST3 binary checks,
 and publishes the Windows installer, VST3 ZIP, matching source ZIP, quick start,
-and checksums to the rolling release. `Tools/release-latest.sh` handles release
-replacement after the Windows build succeeds; it also removes old assets when
+and checksums to the rolling release, along with the macOS ZIP. `Tools/release-latest.sh` handles release
+replacement after both platforms build successfully; it also removes old assets when
 the version changes. Downloads are retained as workflow artifacts as well.
 
 ### macOS
 
-Install the Xcode command-line tools and CMake 3.22 or later:
+Download `glitchline-macOS.zip` for macOS 11 or later on Apple Silicon or Intel.
+It contains the VST3, Audio Unit, and standalone app. The bundles are ad-hoc
+signed. [Latest release](https://github.com/invot/glitchline/releases/latest)
 
-```sh
-xcode-select --install
-brew install cmake
-```
+- For Logic Pro and GarageBand, copy the complete `glitchline.component` to
+  `~/Library/Audio/Plug-Ins/Components/`, then reopen the host. To validate the
+  installed Audio Unit in Terminal, run `auval -v aufx Gcln Cdbx`.
+- For VST3 hosts, copy `glitchline.vst3` to `~/Library/Audio/Plug-Ins/VST3/` and rescan.
+- To run the standalone app, open `glitchline.app` or copy it to `/Applications`.
 
-The VST3 bundle and standalone app build with Apple Clang and JUCE 8.0.6. Clone
-JUCE into the ignored `.tools` directory, or set `GLITCHLINE_JUCE_DIR` to an
-existing checkout:
+To build locally, install the Xcode Command Line Tools (`xcode-select --install`),
+CMake 3.22 or later, and JUCE 8.0.6. Set `GLITCHLINE_JUCE_DIR` to an existing JUCE
+checkout or use `.tools/JUCE-8.0.6`.
 
 ```sh
 git clone --depth 1 --branch 8.0.6 https://github.com/juce-framework/JUCE.git .tools/JUCE-8.0.6
 ```
 
 ```sh
-bash build-macos.sh              # VST3 and standalone, universal binary
-bash build-macos.sh tests        # headless DSP checks; JUCE is optional
-bash build-macos.sh smoke        # processor/editor smoke checks and screenshots
-bash build-macos.sh clean build  # remove build-macos/ first
+bash build-macos.sh build       # build and package all three formats
+bash build-macos.sh tests       # run the headless checks; JUCE is optional
+bash build-macos.sh smoke       # run the editor checks and render screenshots
+bash build-macos.sh clean build # remove the macOS build tree before building
 ```
 
-The script configures into `build-macos/` so the Windows `build/` tree stays
-usable, and writes `build-macos/Glitchline_artefacts/Release/VST3/glitchline.vst3`
-and `build-macos/Glitchline_artefacts/Release/Standalone/glitchline.app`.
-`GLITCHLINE_MACOS_ARCHITECTURES` defaults to `arm64;x86_64` for a universal
-binary (set it to the local architecture for a faster build) and
-`MACOSX_DEPLOYMENT_TARGET` defaults to `11.0`. Set `JOBS` to change the job
-count. The bundles are unsigned and notarization is not configured; copy the
-VST3 bundle to `~/Library/Audio/Plug-Ins/VST3/` to load it in a host. Installer
-packaging remains Windows-only.
+The bundles are under `build-macos/Glitchline_artefacts/Release/` in `VST3/`, `AU/`,
+and `Standalone/`. The script copies the Audio Unit to `dist/glitchline.component`
+and writes `dist/glitchline-macOS.zip`. Set `GLITCHLINE_MACOS_ARCHITECTURES=arm64` or
+`x86_64` for a single-architecture build. Set `JOBS` or pass a job count as the
+second argument to control build parallelism. `MACOSX_DEPLOYMENT_TARGET` defaults
+to `11.0`.
 
 ## Implementation
 
